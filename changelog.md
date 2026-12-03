@@ -1,3 +1,9 @@
+# 6.2.2.0
+* Added `wet` condition
+  * Matches if the entity is wet. Entities stay wet for a while after touching water, rain, or being hit by a Splash or Lingering Water Bottle (5 seconds by default, see InsaneLib's config)
+* Added `wetness` property
+  * Makes the entity wet for `seconds_wet` (optional, defaults to the duration in InsaneLib's config; 0 dries the entity). If `additive` is true, they're added to the time left
+
 # 6.2.1.0
 * Added `armor_trim` item function
   * Applies a random trim to trimmable armor, picking `material` from `materials` and `pattern` from `patterns` (both optional lists, if missing or empty any registered one can be picked). `show_in_tooltip` defaults to true
