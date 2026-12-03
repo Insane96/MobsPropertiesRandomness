@@ -298,6 +298,7 @@ const CONDITIONS = {
   temperature: { d: "Biome temperature.", f: [R("temperature", { req: true })] },
   time_played: { d: "Hours played by the player.", f: [R("hours_played", { req: true }), PLAYER] },
   weather: { d: "Current weather. Thunderstorms count as rain too, so \"rain\" is also true during a thunderstorm.", f: [E("weather", ["clear", "rain", "thunder"], { req: true })] },
+  wet: { d: "Mob is wet (touched water or rain in the last seconds).", f: [] },
 };
 
 const MODIFIERS = {
@@ -351,6 +352,7 @@ const PROPERTIES = {
   remove_potion_effects: { d: "Removes effects (empty = all).", f: [{ k: "effects", t: "strs", dl: "effects" }] },
   silent: { d: "Makes the mob silent.", f: [] },
   team: { d: "Adds the mob to a team.", f: [S("team", { req: true })] },
+  wetness: { d: "Makes the mob wet.", f: [R("seconds_wet", { help: "Default: the duration in InsaneLib's config. 0 dries the mob" }), B("additive")] },
 };
 
 /* ===================== Types added by other mods =====================

@@ -60,6 +60,7 @@ public class ConditionsRegistry {
             helper.register(MPR.id("temperature"), MPRTemperatureCondition.class);
             helper.register(MPR.id("time_played"), MPRTimePlayedCondition.class);
             helper.register(MPR.id("weather"), MPRWeatherCondition.class);
+            helper.register(MPR.id("wet"), MPRWetCondition.class);
             //if (ModList.get().isLoaded("gamestages"))
             //    helper.register(MPR.id("game_stage"), MPRGameStageCondition.class);
             //if (ModList.get().isLoaded("sereneseasons"))
