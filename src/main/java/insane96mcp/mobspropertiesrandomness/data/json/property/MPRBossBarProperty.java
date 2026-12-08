@@ -16,19 +16,21 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Type;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @JsonAdapter(MPRBossBarProperty.Serializer.class)
 public class MPRBossBarProperty extends MPRProperty {
     public static final ResourceLocation BOSS_BAR_VISIBILITY_RANGE = MPR.id("boss_bar_visibility_range");
     public static final ResourceLocation BOSS_BAR_ID = MPR.id("boss_bar_uuid");
+
+    /// Boss bars of the loaded entities that have one, so that ticking entities don't have to read their NBT to find out.
+    /// Filled when the bar is created and when the entity joins a level, emptied when the entity leaves it.
+    /// Weak keys, so entities that are discarded without leaving the level don't stay in memory. Server thread only.
+    private static final Map<LivingEntity, CustomBossEvent> ACTIVE_BARS = new WeakHashMap<>();
 
     public BossEvent.BossBarColor color;
     public BossEvent.BossBarOverlay type;
@@ -57,7 +59,8 @@ public class MPRBossBarProperty extends MPRProperty {
         bossEvent.setDarkenScreen(this.darkenScreen);
         ModNBTData.put(living, BOSS_BAR_ID, bossBarId.toString());
         ModNBTData.put(living, BOSS_BAR_VISIBILITY_RANGE, this.range);
-        showBar(living, true);
+        ACTIVE_BARS.put(living, bossEvent);
+        updateVisibilityAndProgress(living, true);
         return true;
     }
 
@@ -66,7 +69,10 @@ public class MPRBossBarProperty extends MPRProperty {
                 || !(entity instanceof LivingEntity living))
             return;
         CustomBossEvents customBossEvents = entity.getServer().getCustomBossEvents();
-        CustomBossEvent bossEvent = getBarFromEntity(living);
+        CustomBossEvent bossEvent = ACTIVE_BARS.remove(living);
+        //Fallback in case the entity is not tracked, so that the bar is never left in the world
+        if (bossEvent == null)
+            bossEvent = getBarFromNBT(living);
         if (bossEvent != null) {
             bossEvent.removeAllPlayers();
             customBossEvents.remove(bossEvent);
@@ -77,7 +83,8 @@ public class MPRBossBarProperty extends MPRProperty {
         if (entity.getServer() == null
                 || !(entity instanceof LivingEntity living))
             return;
-        CustomBossEvent bossEvent = getBarFromEntity(living);
+        //The entity is unloaded or changing dimension: it's tracked again when it joins a level
+        CustomBossEvent bossEvent = ACTIVE_BARS.remove(living);
         if (bossEvent != null)
             bossEvent.removeAllPlayers();
     }
@@ -87,55 +94,60 @@ public class MPRBossBarProperty extends MPRProperty {
                 || !(entity instanceof LivingEntity livingEntity)
                 || !(player instanceof ServerPlayer serverPlayer))
             return;
-        CustomBossEvent bossEvent = getBarFromEntity(livingEntity);
+        CustomBossEvent bossEvent = ACTIVE_BARS.get(livingEntity);
         if (bossEvent == null)
             return;
         bossEvent.removePlayer(serverPlayer);
     }
 
-    public static void updateBar(LivingEntity living, @NotNull CustomBossEvent bossBar) {
-        bossBar.setProgress(living.getHealth() / living.getMaxHealth());
-    }
+    /**
+     *
+     * @param ignoreTick if true, the visibility of the boss bar will be updated instantly, otherwise every 20 ticks and the progress will be updated instantly otherwise every 2 ticks
+     */
+    public static void updateVisibilityAndProgress(Entity entity, boolean ignoreTick) {
+        if (!(entity instanceof LivingEntity living)
+                || entity.level().isClientSide)
+            return;
+        if (ignoreTick || (entity.tickCount + entity.getId()) % 2 == 0) {
+            CustomBossEvent bossBar = ACTIVE_BARS.get(living);
+            if (bossBar == null)
+                return;
+            if (((entity.tickCount + entity.getId()) % 20 == 0 || ignoreTick)) {
+                //The bar has been removed by other means (e.g. /bossbar remove)
+                if (living.getServer().getCustomBossEvents().get(bossBar.getTextId()) != bossBar) {
+                    ACTIVE_BARS.remove(living);
+                    return;
+                }
+                int range = ModNBTData.get(entity, BOSS_BAR_VISIBILITY_RANGE, Integer.class);
+                Set<ServerPlayer> inRange = entity.level().players()
+                        .stream()
+                        .filter(p -> p.distanceToSqr(entity) < range * range)
+                        .map(p -> (ServerPlayer) p)
+                        .collect(Collectors.toSet());
+                new HashSet<>(bossBar.getPlayers()).stream()
+                        .filter(p -> !inRange.contains(p))
+                        .forEach(bossBar::removePlayer);
+                inRange.stream()
+                        .filter(p -> !bossBar.getPlayers().contains(p))
+                        .forEach(bossBar::addPlayer);
+                bossBar.setName(living.getDisplayName());
+            }
 
-    public static void updateBar(Entity entity) {
-        if (entity.level().isClientSide
-                || !(entity instanceof LivingEntity livingEntity))
-            return;
-        CustomBossEvent bossEvent = getBarFromEntity(livingEntity);
-        if (bossEvent == null)
-            return;
-        updateBar(livingEntity, bossEvent);
+            bossBar.setProgress(living.getHealth() / living.getMaxHealth());
+        }
     }
 
     /**
-     *
-     * @param ignoreTick if true, the bar will be shown every tick, otherwise only every 20 ticks
+     * Starts tracking the boss bar of an entity loaded from disk or changing dimension, if it has one
      */
-    public static void showBar(Entity entity, boolean ignoreTick) {
-        if (!(entity instanceof LivingEntity living)
-                || ((entity.tickCount + entity.getId()) % 20 != 0 && !ignoreTick))
-            return;
-
-        CustomBossEvent bossBar = getBarFromEntity(living);
-        if (bossBar == null)
-            return;
-        int range = ModNBTData.get(entity, BOSS_BAR_VISIBILITY_RANGE, Integer.class);
-        Set<ServerPlayer> inRange = entity.level().players()
-                .stream()
-                .filter(p -> p.distanceToSqr(entity) < range * range)
-                .map(p -> (ServerPlayer) p)
-                .collect(Collectors.toSet());
-        new HashSet<>(bossBar.getPlayers()).stream()
-                .filter(p -> !inRange.contains(p))
-                .forEach(bossBar::removePlayer);
-        inRange.stream()
-                .filter(p -> !bossBar.getPlayers().contains(p))
-                .forEach(bossBar::addPlayer);
-        bossBar.setName(living.getDisplayName());
+    public static void onJoinLevel(LivingEntity living) {
+        CustomBossEvent bossBar = getBarFromNBT(living);
+        if (bossBar != null)
+            ACTIVE_BARS.put(living, bossBar);
     }
 
     @Nullable
-    private static CustomBossEvent getBarFromEntity(LivingEntity entity) {
+    private static CustomBossEvent getBarFromNBT(LivingEntity entity) {
         if (entity.getServer() == null)
             return null;
         String bossBarId = ModNBTData.get(entity, MPRBossBarProperty.BOSS_BAR_ID, String.class);

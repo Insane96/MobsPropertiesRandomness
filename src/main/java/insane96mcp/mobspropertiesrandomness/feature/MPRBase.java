@@ -68,6 +68,10 @@ public class MPRBase extends Feature {
 		if (!(event.getEntity() instanceof LivingEntity livingEntity))
 			return;
 
+		//Before the PROCESSED check, as entities loaded from disk or changing dimension are already processed
+		if (eventPriority == EventPriority.HIGHEST)
+			MPRBossBarProperty.onJoinLevel(livingEntity);
+
 		if (ModNBTData.get(livingEntity, PROCESSED, Boolean.class))
 			return;
 
@@ -151,8 +155,7 @@ public class MPRBase extends Feature {
 				|| !(event.getEntity() instanceof LivingEntity livingEntity))
 			return;
 		MPRTickEvent.tickEvents(livingEntity);
-		MPRBossBarProperty.showBar(event.getEntity(), false);
-		MPRBossBarProperty.updateBar(event.getEntity());
+		MPRBossBarProperty.updateVisibilityAndProgress(event.getEntity(), false);
 	}
 
 	@SubscribeEvent

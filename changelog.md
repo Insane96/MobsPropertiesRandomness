@@ -1,5 +1,6 @@
-# Upcoming
-* Heavily improved events performance
+# 6.2.2.1
+* Improved events performance
+* Improved Boss Bar visibility and progress update performance
 
 # 6.2.2.0
 * Added `wet` condition
