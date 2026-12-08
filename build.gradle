@@ -26,6 +26,18 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+// Game tests live in their own source set, so they're loaded in dev runs but never packaged in the mod jar
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+configurations {
+    gametestImplementation.extendsFrom implementation
+}
+
 neoForge {
     version = project.neo_version
 
@@ -48,6 +60,7 @@ neoForge {
 
         gameTestServer {
             type = "gameTestServer"
+            sourceSet = sourceSets.gametest
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
@@ -67,11 +80,13 @@ neoForge {
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            sourceSet(sourceSets.gametest)
         }
     }
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
+neoForge.addModdingDependenciesTo(sourceSets.gametest)
 
 configurations {
     runtimeClasspath.extendsFrom localRuntime
