@@ -1,5 +1,5 @@
 # Upcoming
-* Slightly improved events performance
+* Heavily improved events performance
 
 # 6.2.2.0
 * Added `wet` condition
