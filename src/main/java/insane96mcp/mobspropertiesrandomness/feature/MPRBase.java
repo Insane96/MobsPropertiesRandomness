@@ -150,9 +150,9 @@ public class MPRBase extends Feature {
 		if (event.getEntity().level().isClientSide
 				|| !(event.getEntity() instanceof LivingEntity livingEntity))
 			return;
+		MPRTickEvent.tickEvents(livingEntity);
 		MPRBossBarProperty.showBar(event.getEntity(), false);
 		MPRBossBarProperty.updateBar(event.getEntity());
-		MPRTickEvent.tickEvents(livingEntity);
 	}
 
 	@SubscribeEvent

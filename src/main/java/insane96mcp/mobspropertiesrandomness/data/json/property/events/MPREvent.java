@@ -18,12 +18,14 @@ import net.minecraft.world.entity.LivingEntity;
 import javax.annotation.Nullable;
 import java.lang.reflect.Type;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public abstract class MPREvent extends MPRConditionable {
     public static final HashMap<String, MPREvent> LOADED_EVENTS = new HashMap<>();
     /// Events deserialized from event presets, by preset id
     public static final HashMap<ResourceLocation, MPREvent> PRESET_EVENTS = new HashMap<>();
     private static final Set<ResourceLocation> RESOLVING_PRESETS = new HashSet<>();
+    private static final Map<Class<? extends MPREvent>, ResourceLocation> EVENT_DATA_IDS = new ConcurrentHashMap<>();
 
     public String id;
     public Target target;
@@ -97,11 +99,12 @@ public abstract class MPREvent extends MPRConditionable {
         return events;
     }
 
+    @Nullable
     public static ResourceLocation getId(Class<? extends MPREvent> clazz) {
-        ResourceLocation eventId = EventsRegistry.getId(clazz);
-        if (eventId == null)
-            return null;
-        return ResourceLocation.parse(eventId.getNamespace() + ":" + "events/" + eventId.getPath());
+        return EVENT_DATA_IDS.computeIfAbsent(clazz, c -> {
+            ResourceLocation eventId = EventsRegistry.getId(c);
+            return eventId == null ? null : eventId.withPrefix("events/");
+        });
     }
 
     @Nullable
