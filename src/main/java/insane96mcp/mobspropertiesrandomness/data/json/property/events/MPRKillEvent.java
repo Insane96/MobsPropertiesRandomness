@@ -18,7 +18,7 @@ import java.util.List;
 public class MPRKillEvent extends MPREvent {
 	public MPRHurtData hurtData;
 
-	public MPRKillEvent(MPRHurtData hurtData, ResourceLocation id, Target target, @Nullable List<MPRProperty> applyProperties, List<MPRCondition> conditions) {
+	public MPRKillEvent(MPRHurtData hurtData, String id, Target target, @Nullable List<MPRProperty> applyProperties, List<MPRCondition> conditions) {
 		super(id, target, applyProperties, conditions);
 		this.hurtData = hurtData;
 	}
@@ -49,7 +49,7 @@ public class MPRKillEvent extends MPREvent {
 			List<MPRCondition> conditions = MPRCondition.deserializeConditions(jObject, context);
 			List<MPRProperty> properties = MPRProperty.deserializeList(jObject, "apply_properties", context);
 
-			return new MPRKillEvent(MPRHurtData.deserialize(jObject, context), ResourceLocation.parse(id), target, properties, conditions);
+			return new MPRKillEvent(MPRHurtData.deserialize(jObject, context), ResourceLocation.parse(id).toString(), target, properties, conditions);
 		}
 
 		@Override

@@ -20,7 +20,7 @@ public class MPRDeathEvent extends MPREvent {
 	public MPRHurtData hurtData;
 	public boolean cancelDeath;
 
-	public MPRDeathEvent(MPRHurtData hurtData, boolean cancelDeath, ResourceLocation id, Target target, @Nullable List<MPRProperty> applyProperties, List<MPRCondition> conditions) {
+	public MPRDeathEvent(MPRHurtData hurtData, boolean cancelDeath, String id, Target target, @Nullable List<MPRProperty> applyProperties, List<MPRCondition> conditions) {
 		super(id, target, applyProperties, conditions);
 		this.hurtData = hurtData;
 		this.cancelDeath = cancelDeath;
@@ -63,7 +63,7 @@ public class MPRDeathEvent extends MPREvent {
 			List<MPRCondition> conditions = MPRCondition.deserializeConditions(jObject, context);
 			List<MPRProperty> properties = MPRProperty.deserializeList(jObject, "apply_properties", context);
 
-			return new MPRDeathEvent(MPRHurtData.deserialize(jObject, context), GsonHelper.getAsBoolean(jObject, "cancel_death", false), ResourceLocation.parse(id), target, properties, conditions);
+			return new MPRDeathEvent(MPRHurtData.deserialize(jObject, context), GsonHelper.getAsBoolean(jObject, "cancel_death", false), ResourceLocation.parse(id).toString(), target, properties, conditions);
 		}
 
 		@Override

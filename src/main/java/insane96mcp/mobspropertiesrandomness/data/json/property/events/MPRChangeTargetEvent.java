@@ -20,7 +20,7 @@ import java.util.List;
 public class MPRChangeTargetEvent extends MPREvent {
 	public final ChangeType changeType;
 
-	public MPRChangeTargetEvent(ChangeType changeType, ResourceLocation id, Target target, @Nullable List<MPRProperty> applyProperties, List<MPRCondition> conditions) {
+	public MPRChangeTargetEvent(ChangeType changeType, String id, Target target, @Nullable List<MPRProperty> applyProperties, List<MPRCondition> conditions) {
 		super(id, target, applyProperties, conditions);
 		this.changeType = changeType;
 	}
@@ -63,7 +63,7 @@ public class MPRChangeTargetEvent extends MPREvent {
 			List<MPRCondition> conditions = MPRCondition.deserializeConditions(jObject, context);
 			List<MPRProperty> properties = MPRProperty.deserializeList(jObject, "apply_properties", context);
 
-			return new MPRChangeTargetEvent(GsonHelper.getAsObject(jObject, "type", context, ChangeType.class), ResourceLocation.parse(id), target, properties, conditions);
+			return new MPRChangeTargetEvent(GsonHelper.getAsObject(jObject, "type", context, ChangeType.class), ResourceLocation.parse(id).toString(), target, properties, conditions);
 		}
 
 		@Override

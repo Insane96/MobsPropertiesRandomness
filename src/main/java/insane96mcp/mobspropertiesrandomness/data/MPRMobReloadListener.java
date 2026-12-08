@@ -74,7 +74,7 @@ public class MPRMobReloadListener extends SimplePreparableReloadListener<Map<Res
 		//Sorted by id, so mobs with the same priority are always applied in the same order (the sort by priority is stable)
 		for (var entry : new TreeMap<>(map).entrySet()) {
 			//Events and presets of a mob that fails to load must not stay registered
-			Set<ResourceLocation> loadedEvents = Set.copyOf(MPREvent.LOADED_EVENTS.keySet());
+			Set<String> loadedEvents = Set.copyOf(MPREvent.LOADED_EVENTS.keySet());
 			int unresolvedPresets = MPRWeightedPreset.unresolvedMarker();
 			try {
 				ResourceLocation name = entry.getKey();

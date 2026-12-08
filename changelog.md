@@ -1,3 +1,6 @@
+# Upcoming
+* Slightly improved events performance
+
 # 6.2.2.0
 * Added `wet` condition
   * Matches if the entity is wet. Entities stay wet for a while after touching water, rain, or being hit by a Splash or Lingering Water Bottle (5 seconds by default, see InsaneLib's config)

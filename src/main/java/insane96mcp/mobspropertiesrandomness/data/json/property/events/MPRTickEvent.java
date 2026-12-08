@@ -22,10 +22,10 @@ public class MPRTickEvent extends MPREvent {
 	public MPRRange updateInterval;
     private final ResourceLocation nextTickTag;
 
-	public MPRTickEvent(MPRRange updateInterval, ResourceLocation id, Target target, @Nullable List<MPRProperty> applyProperties, List<MPRCondition> conditions) {
+	public MPRTickEvent(MPRRange updateInterval, String id, Target target, @Nullable List<MPRProperty> applyProperties, List<MPRCondition> conditions) {
 		super(id, target, applyProperties, conditions);
 		this.updateInterval = updateInterval;
-        this.nextTickTag = TAG_UPDATE_INTERVAL.withSuffix("/" + id.toString().replace(':', '/'));
+        this.nextTickTag = TAG_UPDATE_INTERVAL.withSuffix("/" + id.replace(':', '/'));
     }
 
 	public void tick(LivingEntity living) {
@@ -49,7 +49,7 @@ public class MPRTickEvent extends MPREvent {
 			JsonObject jObject = json.getAsJsonObject();
 			return new MPRTickEvent(
 					GsonHelper.getAsObject(jObject, "update_interval", context, MPRRange.class),
-					ResourceLocation.parse(GsonHelper.getAsString(jObject, "id")),
+					ResourceLocation.parse(GsonHelper.getAsString(jObject, "id")).toString(),
 					Target.THIS,
 					MPRProperty.deserializeList(jObject, "apply_properties", context),
 					MPRCondition.deserializeConditions(jObject, context)
