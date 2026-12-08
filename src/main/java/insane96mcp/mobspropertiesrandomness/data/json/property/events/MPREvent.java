@@ -20,16 +20,16 @@ import java.lang.reflect.Type;
 import java.util.*;
 
 public abstract class MPREvent extends MPRConditionable {
-    public static final HashMap<ResourceLocation, MPREvent> LOADED_EVENTS = new HashMap<>();
+    public static final HashMap<String, MPREvent> LOADED_EVENTS = new HashMap<>();
     /// Events deserialized from event presets, by preset id
     public static final HashMap<ResourceLocation, MPREvent> PRESET_EVENTS = new HashMap<>();
     private static final Set<ResourceLocation> RESOLVING_PRESETS = new HashSet<>();
 
-    public ResourceLocation id;
+    public String id;
     public Target target;
     public List<MPRProperty> applyProperties;
 
-    public MPREvent(ResourceLocation id, Target target, List<MPRProperty> applyProperties, List<MPRCondition> conditions) {
+    public MPREvent(String id, Target target, List<MPRProperty> applyProperties, List<MPRCondition> conditions) {
         super(conditions);
         this.id = id;
         this.target = target;
@@ -44,7 +44,7 @@ public abstract class MPREvent extends MPRConditionable {
         if (eventId == null)
             return false;
         ListTag list = ModNBTData.getList(living, eventId, CompoundTag.TAG_STRING);
-        StringTag idTag = StringTag.valueOf(id.toString());
+        StringTag idTag = StringTag.valueOf(this.id);
         if (list.contains(idTag))
             return false;
         list.add(idTag);
@@ -81,18 +81,18 @@ public abstract class MPREvent extends MPRConditionable {
     }
 
     public static <T extends MPREvent> List<T> getEvents(LivingEntity living, Class<T> typeId) {
-        List<T> events = new ArrayList<>();
         ResourceLocation eventId = getId(typeId);
         if (eventId == null)
-            return events;
+            return List.of();
         ListTag list = ModNBTData.getList(living, eventId, CompoundTag.TAG_STRING);
+        if (list.isEmpty())
+            return List.of();
+        List<T> events = new ArrayList<>(list.size());
         for (int i = 0; i < list.size(); i++) {
-            ResourceLocation id = ResourceLocation.parse(list.getString(i));
-            if (LOADED_EVENTS.containsKey(id)) {
-                MPREvent event = LOADED_EVENTS.get(id);
-                if (typeId.isInstance(event))
-                    events.add(typeId.cast(event));
-            }
+            String id = list.getString(i);
+            MPREvent event = LOADED_EVENTS.get(id);
+            if (typeId.isInstance(event))
+                events.add(typeId.cast(event));
         }
         return events;
     }
@@ -112,7 +112,7 @@ public abstract class MPREvent extends MPRConditionable {
     }
 
     public JsonObject endSerialization(JsonObject jObject, JsonSerializationContext context, boolean includeTarget) {
-        jObject.addProperty("id", id.toString());
+        jObject.addProperty("id", id);
         if (includeTarget)
             jObject.add("target", context.serialize(this.target));
         if (!this.applyProperties.isEmpty())

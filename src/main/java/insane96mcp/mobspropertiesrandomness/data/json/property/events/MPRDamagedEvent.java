@@ -17,7 +17,7 @@ import java.util.List;
 
 @JsonAdapter(MPRDamagedEvent.Serializer.class)
 public class MPRDamagedEvent extends MPROnHitEvent {
-    public MPRDamagedEvent(MPRModifier.@Nullable Operation damageModifierOperation, @Nullable MPRRange damageAmount, @Nullable MPRRange damageModifier, @Nullable MPRRange healthLeft, boolean flatHealthLeft, MPRHurtData hurtData, ResourceLocation id, Target target, @Nullable List<MPRProperty> applyProperties, List<MPRCondition> conditions) {
+    public MPRDamagedEvent(MPRModifier.@Nullable Operation damageModifierOperation, @Nullable MPRRange damageAmount, @Nullable MPRRange damageModifier, @Nullable MPRRange healthLeft, boolean flatHealthLeft, MPRHurtData hurtData, String id, Target target, @Nullable List<MPRProperty> applyProperties, List<MPRCondition> conditions) {
         super(damageModifierOperation, damageAmount, damageModifier, healthLeft, flatHealthLeft, hurtData, id, target, applyProperties, conditions);
     }
 
@@ -53,7 +53,18 @@ public class MPRDamagedEvent extends MPROnHitEvent {
             List<MPRCondition> conditions = MPRCondition.deserializeConditions(jObject, context);
             List<MPRProperty> properties = MPRProperty.deserializeList(jObject, "apply_properties", context);
 
-            return new MPRDamagedEvent(damageModifierOperation, damageAmount, damageModifier, healthLeft, GsonHelper.getAsBoolean(jObject, "flat_health_left", false), MPRHurtData.deserialize(jObject, context), ResourceLocation.parse(id), target, properties, conditions);
+            return new MPRDamagedEvent(
+                    damageModifierOperation,
+                    damageAmount,
+                    damageModifier,
+                    healthLeft,
+                    GsonHelper.getAsBoolean(jObject, "flat_health_left", false),
+                    MPRHurtData.deserialize(jObject, context),
+                    ResourceLocation.parse(id).toString(),
+                    target,
+                    properties,
+                    conditions
+            );
         }
 
         @Override

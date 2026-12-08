@@ -77,7 +77,7 @@ public class MPRMobsPresetReloadListener extends SimplePreparableReloadListener<
 		MPRWeightedPreset.discardSince(0);
 		for (var entry : map.entrySet()) {
 			//Events and presets of a preset that fails to load must not stay registered
-			Set<ResourceLocation> loadedEvents = Set.copyOf(MPREvent.LOADED_EVENTS.keySet());
+			Set<String> loadedEvents = Set.copyOf(MPREvent.LOADED_EVENTS.keySet());
 			int unresolvedPresets = MPRWeightedPreset.unresolvedMarker();
 			try {
 				ResourceLocation name = entry.getKey();
